@@ -21,23 +21,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Accept SDK licenses (no chmod)
+      - name: Configure SDK path
         run: |
-          SDK_DIR="/usr/local/lib/android/sdk"
-          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
-          if [ -n "$SDKMANAGER" ] && [ -x "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          fi
+          echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
 
-      - name: Build debug APK
+      - name: Install Gradle 8.7 & build debug APK
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y gradle
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
-          fi
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace
+          set -e
+          curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp/gradle
+          GRADLE_BIN="/tmp/gradle/gradle-8.7/bin/gradle"
+          chmod +x "$GRADLE_BIN"
+          "$GRADLE_BIN" assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
