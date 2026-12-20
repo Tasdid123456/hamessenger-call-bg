@@ -21,14 +21,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Prepare Android SDK & licenses
+      - name: Accept SDK licenses (no chmod)
         run: |
           SDK_DIR="/usr/local/lib/android/sdk"
           SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
-          if [ -n "$SDKMANAGER" ]; then
-            chmod +x "$SDKMANAGER"
+          if [ -n "$SDKMANAGER" ] && [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
           fi
 
       - name: Build debug APK
